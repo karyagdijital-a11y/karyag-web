@@ -1,26 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PhoneCall, ArrowUp } from "lucide-react";
+import Link from "next/link";
+import { Phone, MessageCircle, FileText, ArrowUp } from "lucide-react";
 
-const PHONE_DISPLAY = "+90 348 000 00 00";
-const PHONE_HREF = "tel:+903480000000";
+const PHONE_DISPLAY = "+90 532 688 05 25";
+const PHONE_HREF = "tel:+905326880525";
 const WHATSAPP_HREF =
-  "https://wa.me/903480000000?text=Merhaba%2C%20KARYA%C4%9E%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.";
+  "https://wa.me/905326880525?text=Merhaba%2C%20KARYA%C4%9E%20toptan%20zeytinya%C4%9F%C4%B1%20ve%20Private%20Label%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.";
 
 export default function StickyActionDock() {
-  const [scrollPercent, setScrollPercent] = useState(0);
-  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
       const scrollTop = window.scrollY;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
 
-      setScrollPercent(progress);
-      setShowScrollTop(scrollTop > 260);
+      setScrollProgress(Math.min(100, Math.max(0, progress)));
+      setShowBackToTop(scrollTop > 320);
     };
 
     handleScroll();
@@ -32,99 +33,133 @@ export default function StickyActionDock() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Dairesel SVG ilerleme halkası hesaplaması
-  const radius = 21;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (scrollPercent / 100) * circumference;
-
   return (
     <>
-      {/* 1. ÜST İNCE ALTIN SCROLL İLERLEME ÇUBUĞU */}
+      {/* 1. ÜST KAYDIRMA ÇİZGİSİ (SCROLL PROGRESS BAR) */}
       <div
         aria-hidden="true"
         className="fixed top-0 left-0 right-0 z-[60] h-[3px] bg-transparent pointer-events-none"
       >
         <div
-          className="h-full bg-gradient-to-r from-karyag-gold via-karyag-gold-dark to-karyag-green transition-[width] duration-150 ease-out"
-          style={{ width: `${scrollPercent}%` }}
+          className="h-full bg-gradient-to-r from-karyag-green via-karyag-gold to-karyag-gold-dark transition-[width] duration-150 ease-out"
+          style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
-      {/* 2. SAĞ ALT ÜST ÜSTE YÜZEN AKSİYON BUTONLARI */}
-      <div className="fixed bottom-6 right-5 sm:bottom-8 sm:right-7 z-50 flex flex-col items-end gap-3">
-        {/* WhatsApp */}
+      {/* 2. MASAÜSTÜ: Sağ Kenar Dikey Dock + Yukarı Çık */}
+      <aside
+        aria-label="Hızlı İletişim"
+        className="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col gap-2.5"
+      >
         <a
           href={WHATSAPP_HREF}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="WhatsApp ile İletişime Geç"
-          className="group flex items-center bg-white/95 backdrop-blur-md hover:bg-[#1F6E43] text-karyag-steel-dark hover:text-white h-12 rounded-full pl-3.5 pr-3.5 shadow-[0_12px_30px_-8px_rgba(30,35,38,0.22)] border border-karyag-gold/45 hover:border-[#1F6E43] transition-all duration-300"
+          title="WhatsApp ile Yazın"
+          className="group flex items-center justify-end"
         >
-          <span className="max-w-0 opacity-0 overflow-hidden whitespace-nowrap group-hover:max-w-[140px] group-hover:opacity-100 group-hover:pr-2.5 text-[11px] font-bold tracking-wider uppercase transition-all duration-300">
-            WhatsApp
+          <span className="mr-2 px-3 py-1.5 rounded-full bg-karyag-steel-dark text-white text-xs font-medium opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 pointer-events-none whitespace-nowrap shadow-md">
+            WhatsApp B2B
           </span>
-          <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="w-5 h-5 text-[#1F6E43] group-hover:text-white transition-colors shrink-0"
-            aria-hidden="true"
-          >
-            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.34.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.29-1.65a11.87 11.87 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.07 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.86 9.86 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.47-4.45 9.88-9.91 9.88Zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z" />
-          </svg>
+          <span className="w-11 h-11 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white flex items-center justify-center shadow-lg transition-transform group-hover:scale-105">
+            <MessageCircle className="w-5 h-5" />
+          </span>
         </a>
 
-        {/* Hemen Ara */}
         <a
           href={PHONE_HREF}
-          aria-label={`Hemen Ara: ${PHONE_DISPLAY}`}
-          className="group flex items-center bg-white/95 backdrop-blur-md hover:bg-karyag-gold text-karyag-steel-dark hover:text-white h-12 rounded-full pl-3.5 pr-3.5 shadow-[0_12px_30px_-8px_rgba(30,35,38,0.22)] border border-karyag-gold/45 hover:border-karyag-gold transition-all duration-300"
+          title={`Ara: ${PHONE_DISPLAY}`}
+          className="group flex items-center justify-end"
         >
-          <span className="max-w-0 opacity-0 overflow-hidden whitespace-nowrap group-hover:max-w-[140px] group-hover:opacity-100 group-hover:pr-2.5 text-[11px] font-bold tracking-wider uppercase transition-all duration-300">
-            Hemen Ara
+          <span className="mr-2 px-3 py-1.5 rounded-full bg-karyag-steel-dark text-white text-xs font-medium opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 pointer-events-none whitespace-nowrap shadow-md">
+            {PHONE_DISPLAY}
           </span>
-          <PhoneCall className="w-[18px] h-[18px] text-karyag-gold-dark group-hover:text-white transition-colors shrink-0" />
+          <span className="w-11 h-11 rounded-full bg-karyag-green hover:bg-karyag-green-dark text-white flex items-center justify-center shadow-lg transition-transform group-hover:scale-105">
+            <Phone className="w-5 h-5" />
+          </span>
         </a>
 
-        {/* Scroll-to-Top (Dairesel Altın İlerleme Halkalı) */}
+        <Link
+          href="/iletisim"
+          title="Teklif & Numune İste"
+          className="group flex items-center justify-end"
+        >
+          <span className="mr-2 px-3 py-1.5 rounded-full bg-karyag-steel-dark text-white text-xs font-medium opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 pointer-events-none whitespace-nowrap shadow-md">
+            Teklif Al
+          </span>
+          <span className="w-11 h-11 rounded-full bg-karyag-gold hover:bg-karyag-gold-dark text-white flex items-center justify-center shadow-lg transition-transform group-hover:scale-105">
+            <FileText className="w-5 h-5" />
+          </span>
+        </Link>
+
+        {/* Masaüstü Yukarı Çık Butonu */}
         <button
           type="button"
           onClick={scrollToTop}
           aria-label="Yukarı Çık"
-          className={`relative w-12 h-12 rounded-full bg-white/95 backdrop-blur-md hover:bg-karyag-steel-dark text-karyag-steel-dark hover:text-white shadow-[0_14px_32px_-8px_rgba(30,35,38,0.25)] flex items-center justify-center transition-all duration-300 cursor-pointer group ${
-            showScrollTop
+          title="Yukarı Çık"
+          className={`group flex items-center justify-end cursor-pointer transition-all duration-300 ${
+            showBackToTop
               ? "opacity-100 translate-y-0 pointer-events-auto"
-              : "opacity-0 translate-y-4 pointer-events-none"
+              : "opacity-0 translate-y-3 pointer-events-none"
           }`}
         >
-          {/* SVG İlerleme Çemberi */}
-          <svg
-            className="absolute inset-0 w-12 h-12 -rotate-90 pointer-events-none"
-            viewBox="0 0 48 48"
-          >
-            <circle
-              cx="24"
-              cy="24"
-              r={radius}
-              fill="none"
-              stroke="rgba(200, 162, 74, 0.25)"
-              strokeWidth="2"
-            />
-            <circle
-              cx="24"
-              cy="24"
-              r={radius}
-              fill="none"
-              stroke="#C8A24A"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              className="transition-[stroke-dashoffset] duration-150 ease-out"
-            />
-          </svg>
-          <ArrowUp className="w-4 h-4 text-karyag-gold-dark group-hover:text-karyag-gold-light group-hover:-translate-y-0.5 transition-all relative z-10" />
+          <span className="mr-2 px-3 py-1.5 rounded-full bg-karyag-steel-dark text-white text-xs font-medium opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 pointer-events-none whitespace-nowrap shadow-md">
+            Yukarı Çık
+          </span>
+          <span className="w-11 h-11 rounded-full bg-white hover:bg-karyag-steel-dark text-karyag-steel-dark hover:text-white border border-karyag-gold/50 flex items-center justify-center shadow-lg transition-all group-hover:scale-105">
+            <ArrowUp className="w-5 h-5" />
+          </span>
         </button>
-      </div>
+      </aside>
+
+      {/* 3. MOBİL: Alt Bar Üstünde Yukarı Çık Butonu */}
+      <button
+        type="button"
+        onClick={scrollToTop}
+        aria-label="Yukarı Çık"
+        className={`md:hidden fixed right-3 bottom-20 z-40 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md text-karyag-steel-dark border border-karyag-gold/50 shadow-lg flex items-center justify-center transition-all duration-300 ${
+          showBackToTop
+            ? "opacity-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 translate-y-3 pointer-events-none"
+        }`}
+      >
+        <ArrowUp className="w-4 h-4 text-karyag-green" />
+      </button>
+
+      {/* 4. MOBİL: Kartlarla Çakışmayan Sabit Alt Bar */}
+      <nav
+        aria-label="Mobil Hızlı İletişim"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-karyag-gold/30 shadow-[0_-8px_25px_-10px_rgba(0,0,0,0.12)] px-3 py-2"
+      >
+        <div className="grid grid-cols-3 gap-2 max-w-md mx-auto">
+          <a
+            href={PHONE_HREF}
+            className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-karyag-ivory border border-karyag-gold/30 text-karyag-steel-dark text-xs font-semibold active:scale-95 transition"
+          >
+            <Phone className="w-4 h-4 text-karyag-green" />
+            <span>Ara</span>
+          </a>
+
+          <a
+            href={WHATSAPP_HREF}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-semibold shadow-xs active:scale-95 transition"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>WhatsApp</span>
+          </a>
+
+          <Link
+            href="/iletisim"
+            className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-karyag-green text-white text-xs font-semibold shadow-xs active:scale-95 transition"
+          >
+            <FileText className="w-4 h-4 text-karyag-gold-light" />
+            <span>Teklif Al</span>
+          </Link>
+        </div>
+      </nav>
     </>
   );
 }

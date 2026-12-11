@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import {
   Menu,
   X,
-  Globe,
   ArrowUpRight,
   ChevronDown,
   BookOpen,
@@ -18,6 +17,7 @@ import {
   FileCheck2,
   Leaf,
 } from "lucide-react";
+import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 
 const corporateItems = [
   {
@@ -81,41 +81,31 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200/80 transition-all">
-      {/* Üst Zarif İnce Bilgi Şeridi (Beyaz-Fildişi & Altın) */}
+      {/* Üst Zarif İnce Bilgi Şeridi */}
       <div className="bg-karyag-cream/90 border-b border-karyag-gold/20 text-[11px] py-2 px-4 sm:px-8">
         <div className="max-w-[1380px] mx-auto flex justify-between items-center gap-4 text-karyag-steel-muted">
           <div className="flex items-center gap-2.5 truncate">
             <span className="w-1.5 h-1.5 rounded-full bg-karyag-green shrink-0" />
             <span className="truncate">
+              <strong className="notranslate text-karyag-steel font-semibold">
+                KARYAĞ
+              </strong>{" "}
               <strong className="text-karyag-steel font-semibold">
-                KARYAĞ Gıda San. ve Tic. A.Ş.
+                Gıda San. ve Tic. A.Ş.
               </strong>{" "}
               • Polateli / Kilis
             </span>
           </div>
 
-          <div className="hidden md:flex items-center gap-5 shrink-0">
+          <div className="flex items-center gap-5 shrink-0">
             <Link
               href="/kurumsal/cevre-ve-surdurulebilirlik"
-              className="hover:text-karyag-green transition-colors font-medium"
+              className="hidden md:inline-block hover:text-karyag-green transition-colors font-medium"
             >
               %100 Sıfır Atık Felsefesi
             </Link>
-            <span className="text-karyag-gold/50">|</span>
-            <div className="flex items-center gap-1.5 font-semibold text-[11px]">
-              <Globe className="w-3.5 h-3.5 text-karyag-gold" />
-              <button className="text-karyag-steel hover:text-karyag-gold cursor-pointer">
-                TR
-              </button>
-              <span className="text-stone-300">/</span>
-              <button className="text-stone-400 hover:text-karyag-steel cursor-pointer">
-                EN
-              </button>
-              <span className="text-stone-300">/</span>
-              <button className="text-stone-400 hover:text-karyag-steel cursor-pointer">
-                AR
-              </button>
-            </div>
+            <span className="hidden md:inline-block text-karyag-gold/50">|</span>
+            <LanguageSwitcher />
           </div>
         </div>
       </div>
@@ -153,7 +143,7 @@ export default function Header() {
             />
           </Link>
 
-          {/* KURUMSAL — Sade, Animasyonlu ve İkonlu Alt Menü */}
+          {/* KURUMSAL Alt Menü */}
           <div
             className="relative h-full flex items-center"
             onMouseEnter={() => setCorporateOpen(true)}
@@ -183,7 +173,6 @@ export default function Header() {
               />
             </button>
 
-            {/* Açılır Liste */}
             <div
               className={`absolute left-0 top-full pt-2 w-[340px] transition-all duration-300 ease-out origin-top ${
                 corporateOpen
@@ -267,7 +256,7 @@ export default function Header() {
           })}
         </nav>
 
-        {/* Sağ Aksiyon Butonu (Beyaz-Altın Çerçeveli, Hover'da Zeytin Dokunuşlu) */}
+        {/* Sağ Aksiyon Butonu */}
         <div className="hidden lg:flex items-center shrink-0">
           <Link
             href="/iletisim"
