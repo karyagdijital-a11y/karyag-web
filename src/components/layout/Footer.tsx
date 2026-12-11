@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Phone, Mail, Leaf, ArrowUpRight } from "lucide-react";
 import OliveDropIcon from "@/components/ui/OliveDropIcon";
+import ElaSignature from "@/components/layout/ElaSignature";
 
 const corporateFooterLinks = [
   { label: "Hakkımızda", href: "/kurumsal/hakkimizda" },
@@ -37,7 +38,7 @@ export default function Footer() {
             />
           </Link>
 
-          <p className="text-xs sm:text-[13.5px] text-karyag-steel-muted leading-relaxed max-w-sm">
+          <p className="text-sm text-karyag-steel-muted leading-relaxed max-w-sm">
             Kilis’in asırlık zeytin mirasını doğaya saygılı, sıfır atık
             felsefesiyle geleceğe taşıyan; toprağın bereketini saf bir ustalığa
             dönüştüren marka ailesi.
@@ -77,7 +78,7 @@ export default function Footer() {
           <ul className="space-y-3.5 text-xs">
             <li>
               <Link href="/marka-mimarimiz#karyag" className="group block">
-                <span className="font-bold text-karyag-steel-dark group-hover:text-karyag-green transition block">
+                <span className="notranslate font-bold text-karyag-steel-dark group-hover:text-karyag-green transition block">
                   KARYAĞ
                 </span>
                 <span className="text-[11px] text-karyag-steel-muted">
@@ -87,7 +88,7 @@ export default function Footer() {
             </li>
             <li>
               <Link href="/marka-mimarimiz#kadiva" className="group block">
-                <span className="font-bold text-karyag-steel-dark group-hover:text-karyag-gold-dark transition block">
+                <span className="notranslate font-bold text-karyag-steel-dark group-hover:text-karyag-gold-dark transition block">
                   KADİVA
                 </span>
                 <span className="text-[11px] text-karyag-steel-muted">
@@ -97,7 +98,7 @@ export default function Footer() {
             </li>
             <li>
               <Link href="/marka-mimarimiz#karoliva" className="group block">
-                <span className="font-bold text-karyag-steel-dark group-hover:text-karyag-green transition block">
+                <span className="notranslate font-bold text-karyag-steel-dark group-hover:text-karyag-green transition block">
                   KAROLİVA
                 </span>
                 <span className="text-[11px] text-karyag-steel-muted">
@@ -149,12 +150,31 @@ export default function Footer() {
               </span>
             </li>
             <li className="flex items-center gap-3">
-              <Mail className="w-4 h-4 text-karyag-gold shrink-0" />
-              <span>info@karyag.com • satis@karyag.com</span>
+              <Phone className="w-4 h-4 text-karyag-gold shrink-0" />
+              <a
+                href="tel:+905326880525"
+                className="notranslate hover:text-karyag-green transition-colors font-medium"
+              >
+                +90 532 688 05 25
+              </a>
             </li>
             <li className="flex items-center gap-3">
-              <Phone className="w-4 h-4 text-karyag-gold shrink-0" />
-              <span>www.karyag.com</span>
+              <Mail className="w-4 h-4 text-karyag-gold shrink-0" />
+              <div className="notranslate flex flex-wrap items-center gap-1.5">
+                <a
+                  href="mailto:info@karyag.com"
+                  className="hover:text-karyag-green transition-colors"
+                >
+                  info@karyag.com
+                </a>
+                <span>•</span>
+                <a
+                  href="mailto:satis@karyag.com"
+                  className="hover:text-karyag-green transition-colors"
+                >
+                  satis@karyag.com
+                </a>
+              </div>
             </li>
           </ul>
 
@@ -173,20 +193,19 @@ export default function Footer() {
 
       {/* Alt Telif Barı (Sıcak Krem Zemin) */}
       <div className="border-t border-karyag-gold/20 bg-karyag-cream/75 py-5 px-4 sm:px-8">
-        <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-karyag-steel-muted">
-          <div>
+        <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-karyag-steel-muted">
+          <div className="text-center sm:text-left">
             © 2026{" "}
+            <strong className="notranslate text-karyag-steel-dark font-semibold">
+              KARYAĞ
+            </strong>{" "}
             <strong className="text-karyag-steel-dark font-semibold">
-              KARYAĞ Gıda San. ve Tic. A.Ş.
+              Gıda San. ve Tic. A.Ş.
             </strong>{" "}
             Tüm hakları saklıdır.
           </div>
-          <div className="text-[11px] text-karyag-steel-muted">
-            Kurumsal Kimlik & Web Mimarisi:{" "}
-            <span className="text-karyag-steel-dark font-semibold">
-              Ela Teknoloji
-            </span>
-          </div>
+
+          <ElaSignature variant="light" />
         </div>
       </div>
     </footer>
