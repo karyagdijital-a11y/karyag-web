@@ -16,18 +16,44 @@ import OliveDropIcon from "@/components/ui/OliveDropIcon";
 
 type UsageTab = "kadiva" | "karoliva";
 
-const usageGuides: Record<
-  UsageTab,
-  {
-    brand: string;
-    subtitle: string;
-    tempLabel: string;
-    description: string;
-    pairings: string[];
-    image: string;
-    href: string;
-  }
-> = {
+type UsageGuideItem = {
+  brand: string;
+  subtitle: string;
+  tempLabel: string;
+  description: string;
+  pairings: string[];
+  image: string;
+  href: string;
+};
+
+type TerroirStat = {
+  label: string;
+  value: string;
+  desc: string;
+  icon?: string;
+};
+
+export type OriginStoryData = {
+  eyebrow?: string;
+  headingTop?: string;
+  headingGold?: string;
+  description?: string;
+  image?: string;
+  badgeTop?: string;
+  badgeTitle?: string;
+  terroirStats?: TerroirStat[];
+  kitchenEyebrow?: string;
+  kitchenHeading?: string;
+  usageGuides?: Record<UsageTab, UsageGuideItem>;
+};
+
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  MapPin,
+  Sun,
+  Droplets,
+};
+
+const defaultUsageGuides: Record<UsageTab, UsageGuideItem> = {
   kadiva: {
     brand: "KADİVA • Natürel Sızma",
     subtitle: "Soğuk Sunumlar & Gurme Sofralar",
@@ -60,41 +86,66 @@ const usageGuides: Record<
   },
 };
 
-const terroirStats = [
+const defaultTerroirStats: TerroirStat[] = [
   {
     label: "COĞRAFİ KÖKEN",
     value: "Kilis Yağlık",
     desc: "Yüksek yağ verimi ve karakteristik aromasıyla Anadolu’nun en kıymetli yerel zeytin çeşidi.",
-    icon: MapPin,
+    icon: "MapPin",
   },
   {
     label: "GÜNEŞ & İKLİM",
     value: "300+ Gün Güneş",
     desc: "Akdeniz ile Mezopotamya arasındaki mikroklima, meyvenin doğal polifenol dengesini besler.",
-    icon: Sun,
+    icon: "Sun",
   },
   {
     label: "HASAT HASSASİYETİ",
     value: "Aynı Gün Sıkım",
     desc: "Polateli’deki bahçelere komşu tesisimizde zeytin beklemeden, ilk tazeliğiyle işlenir.",
-    icon: Droplets,
+    icon: "Droplets",
   },
 ];
 
-export default function OriginStorySection() {
+export default function OriginStorySection({
+  data,
+}: {
+  data?: OriginStoryData;
+}) {
   const [activeTab, setActiveTab] = useState<UsageTab>("kadiva");
-  const guide = usageGuides[activeTab];
+
+  const usageGuides = data?.usageGuides?.kadiva
+    ? data.usageGuides
+    : defaultUsageGuides;
+  const terroirStats =
+    data?.terroirStats && data.terroirStats.length > 0
+      ? data.terroirStats
+      : defaultTerroirStats;
+
+  const guide = usageGuides[activeTab] || defaultUsageGuides[activeTab];
+
+  const eyebrow = data?.eyebrow || "TOPRAĞIN İMZASI • MENŞE HİKÂYEMİZ";
+  const headingTop = data?.headingTop || "Neden";
+  const headingGold = data?.headingGold || "Kilis Zeytini?";
+  const description =
+    data?.description ||
+    "Kilis’in kireçli ve mineralce zengin toprakları, yazın kavurucu güneşini sonbaharın serin rüzgârlarıyla dengeler. Bu eşsiz coğrafyada yetişen Kilis Yağlık zeytini, küçük tanesinde sakladığı yüksek yağ oranı, dengeli yakıcılığı ve kalıcı meyvemsi kokusuyla dünyanın en özel zeytin çeşitleri arasında yer alır.";
+  const image = data?.image || "/images/story/stage-1-hasat.jpg";
+  const badgeTop = data?.badgeTop || "MENŞEİ • KİLİS / TÜRKİYE";
+  const badgeTitle = data?.badgeTitle || "Asırlık Kilis Yağlık Zeytini";
+  const kitchenEyebrow = data?.kitchenEyebrow || "DOĞRU YAĞ, DOĞRU LEZZET";
+  const kitchenHeading =
+    data?.kitchenHeading || "Mutfakta Hangi Seriyi Seçmelisiniz?";
 
   return (
     <section className="py-24 px-4 sm:px-8 bg-white border-t border-stone-200/70">
       <div className="max-w-[1380px] mx-auto space-y-20">
         {/* 1. KİLİS MENŞE EDİTORYAL BLOĞU */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Sol: Görsel Kompozisyon */}
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-3xl overflow-hidden aspect-[4/4.3] border border-karyag-gold/35 shadow-[0_24px_60px_-20px_rgba(30,35,38,0.18)]">
               <Image
-                src="/images/story/stage-1-hasat.jpg"
+                src={image}
                 alt="Kilis Zeytin Bahçeleri ve Hasat"
                 fill
                 unoptimized
@@ -105,10 +156,10 @@ export default function OriginStorySection() {
               <div className="absolute bottom-5 left-5 right-5 bg-white/95 backdrop-blur-md rounded-2xl p-4 border border-karyag-gold/35 flex items-center justify-between">
                 <div>
                   <div className="text-[10px] font-bold tracking-[0.2em] uppercase text-karyag-gold-dark">
-                    MENŞEİ • KİLİS / TÜRKİYE
+                    {badgeTop}
                   </div>
                   <div className="font-serif font-semibold text-base text-karyag-steel-dark">
-                    Asırlık Kilis Yağlık Zeytini
+                    {badgeTitle}
                   </div>
                 </div>
                 <div className="w-10 h-10 rounded-xl bg-karyag-green-light text-karyag-green flex items-center justify-center shrink-0">
@@ -118,32 +169,28 @@ export default function OriginStorySection() {
             </div>
           </div>
 
-          {/* Sağ: Menşe Hikâyesi & 3 Özellik */}
           <div className="lg:col-span-7 space-y-7">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.25em] uppercase text-karyag-gold-dark">
                 <OliveDropIcon className="w-3.5 h-3.5 text-karyag-gold" />
-                <span>TOPRAĞIN İMZASI • MENŞE HİKÂYEMİZ</span>
+                <span>{eyebrow}</span>
               </div>
               <h2 className="font-serif font-semibold text-3xl sm:text-5xl text-karyag-steel-dark leading-tight">
-                Neden{" "}
+                {headingTop}{" "}
                 <span className="italic text-karyag-gold-dark font-medium">
-                  Kilis Zeytini?
+                  {headingGold}
                 </span>
               </h2>
               <p className="text-sm sm:text-base text-karyag-steel-muted leading-[1.85]">
-                Kilis’in kireçli ve mineralce zengin toprakları, yazın kavurucu
-                güneşini sonbaharın serin rüzgârlarıyla dengeler. Bu eşsiz
-                coğrafyada yetişen <strong>Kilis Yağlık zeytini</strong>, küçük
-                tanesinde sakladığı yüksek yağ oranı, dengeli yakıcılığı ve
-                kalıcı meyvemsi kokusuyla dünyanın en özel zeytin çeşitleri
-                arasında yer alır.
+                {description}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {terroirStats.map((stat) => {
-                const Icon = stat.icon;
+              {terroirStats.map((stat, idx) => {
+                const Icon =
+                  (stat.icon && iconMap[stat.icon]) ||
+                  [MapPin, Sun, Droplets][idx % 3];
                 return (
                   <div
                     key={stat.label}
@@ -174,14 +221,13 @@ export default function OriginStorySection() {
             <div className="space-y-2 max-w-xl">
               <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] uppercase text-karyag-gold-dark">
                 <Utensils className="w-3.5 h-3.5 text-karyag-green" />
-                <span>DOĞRU YAĞ, DOĞRU LEZZET</span>
+                <span>{kitchenEyebrow}</span>
               </div>
               <h3 className="font-serif font-semibold text-2xl sm:text-4xl text-karyag-steel-dark">
-                Mutfakta Hangi Seriyi Seçmelisiniz?
+                {kitchenHeading}
               </h3>
             </div>
 
-            {/* Sekme Seçici */}
             <div className="inline-flex bg-white p-1.5 rounded-full border border-karyag-gold/35 shadow-2xs w-fit">
               <button
                 type="button"
@@ -193,7 +239,7 @@ export default function OriginStorySection() {
                 }`}
               >
                 <OliveDropIcon className="w-3.5 h-3.5 text-karyag-gold" />
-                <span>KADİVA (Soğuk & Gurme)</span>
+                <span>KADİVA (Soğuk &amp; Gurme)</span>
               </button>
               <button
                 type="button"
@@ -205,17 +251,15 @@ export default function OriginStorySection() {
                 }`}
               >
                 <Flame className="w-3.5 h-3.5 text-karyag-gold" />
-                <span>KAROLİVA (Sıcak & HoReCa)</span>
+                <span>KAROLİVA (Sıcak &amp; HoReCa)</span>
               </button>
             </div>
           </div>
 
-          {/* Aktif Kullanım Kartı */}
           <div
             key={activeTab}
             className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 animate-fade-up"
           >
-            {/* 3:2 Tam Oran Görsel Kutusu */}
             <div className="lg:col-span-5 relative aspect-[3/2] rounded-2xl overflow-hidden bg-karyag-cream">
               <Image
                 src={guide.image}

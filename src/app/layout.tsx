@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Roboto, Montserrat, Playfair_Display } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import StickyActionDock from "@/components/layout/StickyActionDock";
+import SiteShell from "@/components/layout/SiteShell";
 
 const roboto = Roboto({
   subsets: ["latin", "latin-ext"],
@@ -47,13 +45,10 @@ export default function RootLayout({
       className={`${roboto.variable} ${montserrat.variable} ${playfair.variable}`}
     >
       <body
-        className="min-h-screen flex flex-col bg-[#FCFBFA] text-karyag-steel selection:bg-karyag-gold/30 selection:text-karyag-steel-dark pb-16 md:pb-0"
+        className="min-h-screen bg-[#FCFBFA] text-karyag-steel selection:bg-karyag-gold/30 selection:text-karyag-steel-dark"
         suppressHydrationWarning
       >
-        <Header />
-        <StickyActionDock />
-        <main className="flex-grow">{children}</main>
-        <Footer />
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

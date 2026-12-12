@@ -28,7 +28,7 @@ export type HeroSlide = {
   imageAlt: string;
 };
 
-const slides: HeroSlide[] = [
+const defaultSlides: HeroSlide[] = [
   {
     id: 1,
     type: "fullbleed",
@@ -109,23 +109,30 @@ const quickHighlights = [
   },
 ];
 
-export default function HeroVideoSlider() {
+export default function HeroVideoSlider({
+  initialSlides,
+}: {
+  initialSlides?: HeroSlide[];
+}) {
+  const slides =
+    initialSlides && initialSlides.length > 0 ? initialSlides : defaultSlides;
+
   const [active, setActive] = useState(0);
 
   const next = useCallback(() => {
     setActive((prev) => (prev + 1) % slides.length);
-  }, []);
+  }, [slides.length]);
 
   const prev = useCallback(() => {
     setActive((prev) => (prev - 1 + slides.length) % slides.length);
-  }, []);
+  }, [slides.length]);
 
   useEffect(() => {
     const timer = setInterval(next, 9000);
     return () => clearInterval(timer);
   }, [active, next]);
 
-  const current = slides[active];
+  const current = slides[active] ?? slides[0];
   const isFullbleed = current.type === "fullbleed";
 
   return (
@@ -134,25 +141,23 @@ export default function HeroVideoSlider() {
         isFullbleed ? "bg-[#181715]" : "bg-[#F3EFE7]"
       }`}
     >
-      {/* 1. TAM EKRAN HERO GÖRSEL ARKA PLANI (1. SLAYT) */}
-      <div
-        className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-          isFullbleed ? "opacity-100 z-0" : "opacity-0 pointer-events-none"
-        }`}
-      >
-        <Image
-          src={slides[0].imageSrc}
-          alt={slides[0].imageAlt}
-          fill
-          priority
-          unoptimized
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#141713]/92 via-[#141713]/62 to-[#141713]/15" />
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141713]/80 to-transparent" />
-      </div>
+      {/* 1. TAM EKRAN HERO GÖRSEL ARKA PLANI */}
+      {isFullbleed && (
+        <div className="absolute inset-0 z-0 transition-opacity duration-1000 ease-in-out">
+          <Image
+            src={current.imageSrc}
+            alt={current.imageAlt || current.titleTop}
+            fill
+            priority
+            unoptimized
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#141713]/92 via-[#141713]/62 to-[#141713]/15" />
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141713]/80 to-transparent" />
+        </div>
+      )}
 
-      {/* 2. SEAMLESS SLAYT ZEMİNİ (2-3-4. SLAYTLAR) */}
+      {/* 2. SEAMLESS SLAYT ZEMİNİ */}
       {!isFullbleed && (
         <>
           <div className="absolute inset-0 bg-gradient-to-br from-[#FAF8F4] via-[#F3EFE7] to-[#EAE3D5] z-0 pointer-events-none" />
@@ -163,10 +168,9 @@ export default function HeroVideoSlider() {
       {/* 3. ANA İÇERİK SAHNESİ */}
       <div className="relative z-10 max-w-[1380px] mx-auto w-full px-4 sm:px-8 pt-10 pb-28 lg:py-0 lg:pb-14">
         <div
-          key={current.id}
+          key={`${current.id}-${active}`}
           className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center animate-fade-up"
         >
-          {/* Sol: 1. slaytta 6 sütun, 2-3-4. slaytlarda 5 sütun (5 + 7 = 12) */}
           <div
             className={`${
               isFullbleed ? "lg:col-span-6" : "lg:col-span-5"
@@ -206,7 +210,7 @@ export default function HeroVideoSlider() {
               {current.description}
             </p>
 
-            {/* İlk Ekranda Net Üretici & Ölçek Şeridi (Sadece 1. Slaytta) */}
+            {/* İlk Ekranda Net Üretici & Ölçek Şeridi (Sadece Fullbleed Slaytta) */}
             {isFullbleed && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 max-w-xl">
                 {quickHighlights.map((item) => {
@@ -235,7 +239,7 @@ export default function HeroVideoSlider() {
 
             <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
               <Link
-                href={current.ctaHref}
+                href={current.ctaHref || "/urunler"}
                 className={`inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold tracking-wider uppercase px-6 sm:px-7 py-3.5 sm:py-4 rounded-full shadow-md transition-all duration-300 group ${
                   isFullbleed
                     ? "bg-karyag-gold hover:bg-karyag-gold-dark text-white"
@@ -246,26 +250,28 @@ export default function HeroVideoSlider() {
                 <ArrowRight className="w-4 h-4 text-karyag-gold-light group-hover:translate-x-1 transition-transform" />
               </Link>
 
-              <Link
-                href={current.secondaryHref}
-                className={`inline-flex items-center gap-2 text-xs sm:text-sm font-semibold tracking-wider uppercase px-6 sm:px-7 py-3.5 sm:py-4 rounded-full border transition-all duration-300 ${
-                  isFullbleed
-                    ? "bg-white/10 hover:bg-white text-white hover:text-karyag-steel-dark backdrop-blur-md border-white/30"
-                    : "bg-white/80 hover:bg-white text-karyag-steel-dark border-karyag-gold/45"
-                }`}
-              >
-                <span>{current.secondaryText}</span>
-              </Link>
+              {current.secondaryText && (
+                <Link
+                  href={current.secondaryHref || "/iletisim"}
+                  className={`inline-flex items-center gap-2 text-xs sm:text-sm font-semibold tracking-wider uppercase px-6 sm:px-7 py-3.5 sm:py-4 rounded-full border transition-all duration-300 ${
+                    isFullbleed
+                      ? "bg-white/10 hover:bg-white text-white hover:text-karyag-steel-dark backdrop-blur-md border-white/30"
+                      : "bg-white/80 hover:bg-white text-karyag-steel-dark border-karyag-gold/45"
+                  }`}
+                >
+                  <span>{current.secondaryText}</span>
+                </Link>
+              )}
             </div>
           </div>
 
-          {/* Sağ: 3:2 Ürün Sahnesi (2-3-4. Slaytlar — 7 sütun) */}
+          {/* Sağ: 3:2 Ürün Sahnesi (Seamless Slaytlar) */}
           {!isFullbleed && (
             <div className="lg:col-span-7 relative flex items-center justify-center">
               <div className="relative w-full max-w-[740px] aspect-[3/2] overflow-hidden rounded-2xl">
                 <Image
                   src={current.imageSrc}
-                  alt={current.imageAlt}
+                  alt={current.imageAlt || current.titleTop}
                   fill
                   priority
                   unoptimized
@@ -287,7 +293,7 @@ export default function HeroVideoSlider() {
           <div className="flex items-center gap-3.5 sm:gap-4">
             {slides.map((s, idx) => (
               <button
-                key={s.id}
+                key={`${s.id}-${idx}`}
                 type="button"
                 onClick={() => setActive(idx)}
                 className="group flex flex-col items-start gap-2 cursor-pointer"

@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import OliveDropIcon from "@/components/ui/OliveDropIcon";
 
-type CategoryId =
+export type CategoryId =
   | "all"
   | "cam"
   | "teneke"
@@ -14,10 +14,10 @@ type CategoryId =
   | "dokme"
   | "private-label";
 
-type ProductItem = {
+export type ProductItem = {
   id: string;
   category: Exclude<CategoryId, "all">;
-  brand: "KADİVA" | "KAROLİVA" | "KARYAĞ";
+  brand: string;
   badge: string;
   title: string;
   oilType: string;
@@ -36,7 +36,7 @@ const categories: { id: CategoryId; label: string }[] = [
   { id: "private-label", label: "Private Label" },
 ];
 
-const products: ProductItem[] = [
+const defaultProducts: ProductItem[] = [
   {
     id: "kadiva-cam-sizma",
     category: "cam",
@@ -54,112 +54,19 @@ const products: ProductItem[] = [
       "İhracat ve perakende raflarına hazır tasarım",
     ],
   },
-  {
-    id: "kadiva-erken-hasat",
-    category: "teneke",
-    brand: "KADİVA",
-    badge: "ERKEN HASAT • BUTİK TENEKE",
-    title: "Erken Hasat Natürel Sızma",
-    oilType: "Yüksek Polifenol • Sınırlı Rekolte",
-    volumes: ["1 L", "2 L", "3 L", "5 L"],
-    usageNote:
-      "Ekim–Kasım hasadının taze yeşil aroması; gurme sofralar ve hediye sunumları için özel seri.",
-    image: "/images/mockups/kadiva-seri.jpg",
-    highlights: [
-      "Hava ve ışık temasını sıfırlayan laklı gıda tenekesi",
-      "Aile tüketimi ve butik şarküteriler için ideal hacimler",
-      "Özel kutulu ve hediyelik ihracat seçeneği",
-    ],
-  },
-  {
-    id: "karoliva-horeca-5l",
-    category: "teneke",
-    brand: "KAROLİVA",
-    badge: "HORECA • PROFESYONEL MUTFAK",
-    title: "Yüksek Isıya Dayanıklı Rafine & Riviera",
-    oilType: "Yüksek Dumanlanma Noktası • Nötr Denge",
-    volumes: ["5 L", "10 L", "18 L"],
-    usageNote:
-      "Otel, restoran, catering ve yüksek tempolu profesyonel mutfaklarda her tarifte aynı berrak sonuç.",
-    image: "/images/mockups/karoliva-horeca.jpg",
-    highlights: [
-      "Kızartma ve sıcak yemeklerde yüksek ısı stabilitesi",
-      "Yemeğin kendi aromasını baskılamayan berrak karakter",
-      "Sağlam kulplu ve istiflemeye uygun endüstriyel teneke",
-    ],
-  },
-  {
-    id: "karoliva-endustriyel-18l",
-    category: "teneke",
-    brand: "KAROLİVA",
-    badge: "ENDÜSTRİYEL • GIDA SANAYİİ",
-    title: "Rafine Pirina & Endüstriyel Seri",
-    oilType: "Maksimum Stabilite • Ekonomik Performans",
-    volumes: ["5 L", "18 L"],
-    usageNote:
-      "Fırın, pastane, konserve ve toplu yemek üreticileri için yüksek verimli ve standart kalite.",
-    image: "/images/mockups/karoliva-teneke.jpg",
-    highlights: [
-      "Her partide resmi COA analiz raporu güvencesi",
-      "Yüksek ısıda köpürme ve koku yapmayan saf yapı",
-      "Paletli yurt içi ve ihracat sevkiyatına uygun",
-    ],
-  },
-  {
-    id: "karyag-pet-seri",
-    category: "pet",
-    brand: "KAROLİVA",
-    badge: "PERAKENDE & İHRACAT • PET",
-    title: "Hafif & Pratik PET Ambalaj Serisi",
-    oilType: "Natürel Sızma • Riviera • Pirina",
-    volumes: ["1 L", "2 L", "3 L", "5 L"],
-    usageNote:
-      "Uluslararası market zincirleri ve kırılma riskinin istenmediği lojistik hatlar için ekonomik çözüm.",
-    image: "/images/story/stage-3-berraklik.jpg",
-    highlights: [
-      "UV korumalı yeşil veya şeffaf gıda sınıfı PET",
-      "Konteyner yüklemesinde yüksek adet avantajı",
-      "Pazar talebine göre kulplu ve ergonomik şişe formları",
-    ],
-  },
-  {
-    id: "karyag-dokme-lojistik",
-    category: "dokme",
-    brand: "KARYAĞ",
-    badge: "B2B • DÖKME & YÜKSEK TONAJ",
-    title: "Tanker, Flexitank & IBC Dökme Tedarik",
-    oilType: "Natürel Sızma • Ham • Rafine • Pirina",
-    volumes: ["200 Kg Varil", "1.000 L IBC", "24 Ton Flexitank", "26 Ton Tanker"],
-    usageNote:
-      "Gıda fabrikaları, dolum tesisleri ve uluslararası ithalatçılar için mühürlü ve izlenebilir tonajlı tedarik.",
-    image: "/images/story/stage-2-sikim.jpg",
-    highlights: [
-      "AISI 304/316 paslanmaz çelik gıda tankerleri",
-      "Mersin & İskenderun limanlarından hızlı Flexitank yükleme",
-      "Müşteri spesifikasyonuna özel asitlik ve peroksit reçetesi",
-    ],
-  },
-  {
-    id: "karyag-private-label",
-    category: "private-label",
-    brand: "KARYAĞ",
-    badge: "ÖZEL MARKA • ANAHTAR TESLİM",
-    title: "Kendi Markanızla Üretim (Private Label)",
-    oilType: "Tüm Zeytinyağı & Pirina Segmentleri",
-    volumes: ["Cam", "Teneke", "PET", "Özel Kutu"],
-    usageNote:
-      "Yurt içi ve yurt dışı zincir marketler ile distribütörler için etiket tasarımından ihracat evraklarına tam destek.",
-    image: "/images/mockups/marka-ailesi.jpg",
-    highlights: [
-      "Hedef ülke diline ve mevzuatına uygun etiketleme",
-      "ISO 9001, ISO 22000, HACCP ve Helal belgeli dolum",
-      "Düşük/yüksek hacimli esnek üretim ve düzenli termin",
-    ],
-  },
 ];
 
-export default function PackagingCatalog() {
+export default function PackagingCatalog({
+  initialProducts,
+}: {
+  initialProducts?: ProductItem[];
+}) {
   const [selected, setSelected] = useState<CategoryId>("all");
+
+  const products =
+    initialProducts && initialProducts.length > 0
+      ? initialProducts
+      : defaultProducts;
 
   const filtered =
     selected === "all"
@@ -208,11 +115,13 @@ export default function PackagingCatalog() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
 
-                <span className="absolute top-4 left-4 bg-white/95 backdrop-blur-md text-karyag-steel-dark text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1.5 rounded-full border border-karyag-gold/40 shadow-xs">
-                  {product.badge}
-                </span>
+                {product.badge && (
+                  <span className="absolute top-4 left-4 bg-white/95 backdrop-blur-md text-karyag-steel-dark text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1.5 rounded-full border border-karyag-gold/40 shadow-xs">
+                    {product.badge}
+                  </span>
+                )}
 
-                <span className="absolute bottom-4 right-4 bg-karyag-steel-dark/85 backdrop-blur-md text-karyag-gold-light text-[10px] font-bold tracking-[0.2em] uppercase px-3 py-1 rounded-full">
+                <span className="notranslate absolute bottom-4 right-4 bg-karyag-steel-dark/85 backdrop-blur-md text-karyag-gold-light text-[10px] font-bold tracking-[0.2em] uppercase px-3 py-1 rounded-full">
                   {product.brand}
                 </span>
               </div>
@@ -220,10 +129,12 @@ export default function PackagingCatalog() {
               {/* İçerik */}
               <div className="p-7 space-y-5">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-karyag-gold-dark">
-                    <OliveDropIcon className="w-3.5 h-3.5 text-karyag-gold" />
-                    <span>{product.oilType}</span>
-                  </div>
+                  {product.oilType && (
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-karyag-gold-dark">
+                      <OliveDropIcon className="w-3.5 h-3.5 text-karyag-gold" />
+                      <span>{product.oilType}</span>
+                    </div>
+                  )}
                   <h3 className="font-serif font-semibold text-2xl text-karyag-steel-dark mt-1.5 group-hover:text-karyag-green transition-colors">
                     {product.title}
                   </h3>
@@ -233,34 +144,38 @@ export default function PackagingCatalog() {
                 </div>
 
                 {/* Ambalaj Hacim Rozetleri */}
-                <div className="space-y-2">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-karyag-steel-muted">
-                    Mevcut Hacim & Seçenekler
+                {product.volumes.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-karyag-steel-muted">
+                      Mevcut Hacim &amp; Seçenekler
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {product.volumes.map((vol) => (
+                        <span
+                          key={vol}
+                          className="px-2.5 py-1 rounded-lg bg-karyag-ivory border border-karyag-gold/30 text-[11px] font-semibold text-karyag-steel-dark"
+                        >
+                          {vol}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {product.volumes.map((vol) => (
-                      <span
-                        key={vol}
-                        className="px-2.5 py-1 rounded-lg bg-karyag-ivory border border-karyag-gold/30 text-[11px] font-semibold text-karyag-steel-dark"
-                      >
-                        {vol}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                )}
 
                 {/* Öne Çıkan Özellikler */}
-                <ul className="space-y-2 pt-4 border-t border-stone-100">
-                  {product.highlights.map((hl) => (
-                    <li
-                      key={hl}
-                      className="flex items-start gap-2 text-xs text-karyag-steel-dark/90"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-karyag-green shrink-0 mt-0.5" />
-                      <span>{hl}</span>
-                    </li>
-                  ))}
-                </ul>
+                {product.highlights.length > 0 && (
+                  <ul className="space-y-2 pt-4 border-t border-stone-100">
+                    {product.highlights.map((hl) => (
+                      <li
+                        key={hl}
+                        className="flex items-start gap-2 text-xs text-karyag-steel-dark/90"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-karyag-green shrink-0 mt-0.5" />
+                        <span>{hl}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
 
@@ -270,7 +185,7 @@ export default function PackagingCatalog() {
                 href={`/iletisim?konu=${encodeURIComponent(product.title)}`}
                 className="w-full inline-flex items-center justify-center gap-2 bg-karyag-ivory hover:bg-karyag-green text-karyag-steel-dark hover:text-white text-xs font-bold uppercase tracking-wider py-3.5 px-5 rounded-full border border-karyag-gold/45 hover:border-karyag-green transition-all duration-300 group/btn"
               >
-                <span>Teklif & Numune İste</span>
+                <span>Teklif &amp; Numune İste</span>
                 <ArrowRight className="w-4 h-4 text-karyag-gold group-hover/btn:text-karyag-gold-light group-hover/btn:translate-x-1 transition-transform" />
               </Link>
             </div>

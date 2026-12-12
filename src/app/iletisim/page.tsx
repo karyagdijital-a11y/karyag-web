@@ -1,14 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import OliveDropIcon from "@/components/ui/OliveDropIcon";
-import {
-  MapPin,
-  Mail,
-  Phone,
-  Clock,
-  ChevronRight,
-} from "lucide-react";
+import { MapPin, Mail, Phone, Clock, ChevronRight } from "lucide-react";
 import ContactForm from "@/components/contact/ContactForm";
+import { createClient } from "@/lib/supabase/server";
+
+
 
 export const metadata: Metadata = {
   title: "İletişim",
@@ -16,7 +13,24 @@ export const metadata: Metadata = {
     "KARYAĞ Gıda San. ve Tic. A.Ş. Polateli / Kilis üretim yuvamızla iletişime geçin.",
 };
 
-export default function IletisimPage() {
+export default async function IletisimPage() {
+  const supabase = await createClient();
+  const { data: settings } = await supabase
+    .from("site_settings")
+    .select("company_name, phone, email, sales_email, address, maps_embed_url")
+    .eq("id", 1)
+    .maybeSingle();
+
+  const companyName =
+    settings?.company_name || "KARYAĞ Gıda San. ve Tic. A.Ş.";
+  const phone = settings?.phone || "+90 532 688 05 25";
+  const email = settings?.email || "info@karyag.com";
+  const salesEmail = settings?.sales_email || "satis@karyag.com";
+  const address =
+    settings?.address ||
+    "Güldüzü / Yeşilpınar Mevkii, Polateli Organize Sanayi Bölgesi Yakını, Polateli / KİLİS";
+  const mapsEmbedUrl = settings?.maps_embed_url || "";
+
   return (
     <div className="bg-karyag-ivory min-h-screen">
       {/* 1. FLU EDİTORYAL BANNER */}
@@ -70,10 +84,10 @@ export default function IletisimPage() {
             <div className="bg-white rounded-3xl p-8 border border-stone-200/80 shadow-2xs space-y-7">
               <div>
                 <span className="text-[10px] font-bold tracking-[0.22em] uppercase text-karyag-gold-dark">
-                  ÜRETİM YUVAMIZ & MERKEZ
+                  ÜRETİM YUVAMIZ &amp; MERKEZ
                 </span>
-                <h2 className="font-serif font-semibold text-2xl text-karyag-steel-dark mt-1.5">
-                  KARYAĞ Gıda San. ve Tic. A.Ş.
+                <h2 className="notranslate font-serif font-semibold text-2xl text-karyag-steel-dark mt-1.5">
+                  {companyName}
                 </h2>
               </div>
 
@@ -86,10 +100,7 @@ export default function IletisimPage() {
                     <div className="text-xs font-bold uppercase tracking-wider text-karyag-steel-dark">
                       Adres
                     </div>
-                    <p className="mt-1 leading-relaxed">
-                      Güldüzü / Yeşilpınar Mevkii, Polateli Organize Sanayi
-                      Bölgesi Yakını, Polateli / KİLİS
-                    </p>
+                    <p className="mt-1 leading-relaxed">{address}</p>
                   </div>
                 </div>
 
@@ -97,12 +108,28 @@ export default function IletisimPage() {
                   <div className="w-10 h-10 rounded-xl bg-karyag-gold-light text-karyag-gold-dark flex items-center justify-center shrink-0">
                     <Mail className="w-4 h-4" />
                   </div>
-                  <div>
+                  <div className="notranslate">
                     <div className="text-xs font-bold uppercase tracking-wider text-karyag-steel-dark">
                       E-posta
                     </div>
-                    <p className="mt-1">info@karyag.com</p>
-                    <p>satis@karyag.com</p>
+                    <p className="mt-1">
+                      <a
+                        href={`mailto:${email}`}
+                        className="hover:text-karyag-green transition"
+                      >
+                        {email}
+                      </a>
+                    </p>
+                    {salesEmail && (
+                      <p>
+                        <a
+                          href={`mailto:${salesEmail}`}
+                          className="hover:text-karyag-green transition"
+                        >
+                          {salesEmail}
+                        </a>
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -110,11 +137,21 @@ export default function IletisimPage() {
                   <div className="w-10 h-10 rounded-xl bg-karyag-gold-light text-karyag-gold-dark flex items-center justify-center shrink-0">
                     <Phone className="w-4 h-4" />
                   </div>
-                  <div>
+                  <div className="notranslate">
                     <div className="text-xs font-bold uppercase tracking-wider text-karyag-steel-dark">
-                      Web & Telefon
+                      Telefon &amp; Web
                     </div>
-                    <p className="mt-1">www.karyag.com</p>
+                    <p className="mt-1">
+                      <a
+                        href={`tel:${phone.replace(/[^0-9+]/g, "")}`}
+                        className="font-medium text-karyag-steel-dark hover:text-karyag-green transition"
+                      >
+                        {phone}
+                      </a>
+                    </p>
+                    <p className="text-xs text-karyag-steel-muted mt-0.5">
+                      www.karyag.com
+                    </p>
                   </div>
                 </div>
 
@@ -131,6 +168,18 @@ export default function IletisimPage() {
                 </div>
               </div>
             </div>
+
+            {mapsEmbedUrl && (
+              <div className="bg-white rounded-3xl overflow-hidden border border-stone-200/80 shadow-2xs h-64">
+                <iframe
+                  src={mapsEmbedUrl}
+                  title="KARYAĞ Konum Haritası"
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+            )}
 
             <div className="rounded-3xl bg-karyag-cream/85 p-7 border border-karyag-gold/30 space-y-2">
               <div className="text-[10px] font-bold tracking-[0.22em] uppercase text-karyag-green">

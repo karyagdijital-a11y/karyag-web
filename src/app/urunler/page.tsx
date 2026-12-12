@@ -1,8 +1,19 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ChevronRight, ArrowRight, ShieldCheck, PackageCheck } from "lucide-react";
+import {
+  ChevronRight,
+  ArrowRight,
+  ShieldCheck,
+  PackageCheck,
+} from "lucide-react";
 import OliveDropIcon from "@/components/ui/OliveDropIcon";
-import PackagingCatalog from "@/components/products/PackagingCatalog";
+import PackagingCatalog, {
+  type ProductItem,
+  type CategoryId,
+} from "@/components/products/PackagingCatalog";
+import { createClient } from "@/lib/supabase/server";
+
+
 
 export const metadata: Metadata = {
   title: "Ürünler & Ambalaj Kataloğu",
@@ -10,7 +21,50 @@ export const metadata: Metadata = {
     "Cam şişe, metal teneke, PET, dökme tanker/Flexitank ve Private Label seçenekleriyle KARYAĞ, KADİVA ve KAROLİVA ürün kataloğu.",
 };
 
-export default function UrunlerPage() {
+const brandLabelMap: Record<string, string> = {
+  kadiva: "KADİVA",
+  karoliva: "KAROLİVA",
+  karyag: "KARYAĞ",
+};
+
+const validCategories = new Set([
+  "cam",
+  "teneke",
+  "pet",
+  "dokme",
+  "private-label",
+]);
+
+export default async function UrunlerPage() {
+  const supabase = await createClient();
+  const { data: rows } = await supabase
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+
+  const initialProducts: ProductItem[] = (rows ?? []).map((p) => {
+    const specs = (p.specs as { badge?: string; highlights?: string[] }) || {};
+    const cat = validCategories.has(p.category)
+      ? (p.category as Exclude<CategoryId, "all">)
+      : "cam";
+
+    return {
+      id: p.slug || p.id,
+      category: cat,
+      brand: brandLabelMap[p.brand_slug] || p.brand_slug.toUpperCase(),
+      badge: specs.badge || "",
+      title: p.name,
+      oilType: p.short_desc || "",
+      volumes: Array.isArray(p.volumes) ? p.volumes.map(String) : [],
+      usageNote: p.description || "",
+      image: p.image_url || "/images/mockups/kadiva-sise.jpg",
+      highlights: Array.isArray(specs.highlights)
+        ? specs.highlights.map(String)
+        : [],
+    };
+  });
+
   return (
     <div className="bg-karyag-ivory min-h-screen">
       {/* 1. FLU EDİTORYAL BANNER */}
@@ -30,7 +84,7 @@ export default function UrunlerPage() {
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-karyag-gold" />
             <span className="text-karyag-steel-dark font-semibold">
-              Ürünler & Ambalaj
+              Ürünler &amp; Ambalaj
             </span>
           </div>
 
@@ -59,7 +113,7 @@ export default function UrunlerPage() {
       {/* 2. İNTERAKTİF AMBALAJ KATALOĞU */}
       <section className="py-16 sm:py-24 px-4 sm:px-8">
         <div className="max-w-[1380px] mx-auto">
-          <PackagingCatalog />
+          <PackagingCatalog initialProducts={initialProducts} />
         </div>
       </section>
 
@@ -69,7 +123,7 @@ export default function UrunlerPage() {
           <div className="space-y-2.5 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] uppercase text-karyag-green">
               <PackageCheck className="w-4 h-4 text-karyag-gold" />
-              <span>ÖZEL MARKA & İHRACAT ÇÖZÜMLERİ</span>
+              <span>ÖZEL MARKA &amp; İHRACAT ÇÖZÜMLERİ</span>
             </div>
             <h2 className="font-serif font-semibold text-2xl sm:text-3xl text-karyag-steel-dark">
               Kendi Markanızla Üretim Yapmak İster misiniz?
@@ -85,7 +139,7 @@ export default function UrunlerPage() {
               href="/private-label"
               className="inline-flex items-center gap-2 bg-karyag-green hover:bg-karyag-green-dark text-white text-xs font-semibold uppercase tracking-wider px-7 py-4 rounded-full transition group"
             >
-              <span>Private Label & İhracat</span>
+              <span>Private Label &amp; İhracat</span>
               <ArrowRight className="w-4 h-4 text-karyag-gold-light group-hover:translate-x-1 transition-transform" />
             </Link>
             <Link

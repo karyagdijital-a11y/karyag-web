@@ -12,7 +12,34 @@ import {
 } from "lucide-react";
 import OliveDropIcon from "@/components/ui/OliveDropIcon";
 
-const stages = [
+export type CircularStage = {
+  step: string;
+  tag: string;
+  title: string;
+  story: string;
+  image: string;
+  href: string;
+  icon?: string;
+};
+
+export type CircularStoryData = {
+  eyebrow?: string;
+  headingTop?: string;
+  headingGold?: string;
+  description?: string;
+  ctaText?: string;
+  ctaHref?: string;
+  stages?: CircularStage[];
+};
+
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  Sprout,
+  Droplets,
+  OliveDropIcon,
+  Recycle,
+};
+
+const defaultStages: CircularStage[] = [
   {
     step: "01",
     tag: "Hasat & Toprağa Saygı",
@@ -21,7 +48,7 @@ const stages = [
       "Kilis’in bereketli topraklarında güneşle olgunlaşan zeytinler, ağacın doğasına ve meyvenin tazeliğine özen gösterilerek hasat edilir. Hikâyemiz, toprağa duyduğumuz minnetle başlar.",
     image: "/images/story/stage-1-hasat.jpg",
     href: "/faaliyet-alanlarimiz#zeytinyagi",
-    icon: Sprout,
+    icon: "Sprout",
   },
   {
     step: "02",
@@ -31,7 +58,7 @@ const stages = [
       "Tazeliğini yitirmeden işlenen her zeytin tanesi, doğal aromasını ve özündeki canlılığı koruyan nazik bir süreçle saf zeytinyağına dönüşür.",
     image: "/images/story/stage-2-sikim.jpg",
     href: "/faaliyet-alanlarimiz#rafinasyon",
-    icon: Droplets,
+    icon: "Droplets",
   },
   {
     step: "03",
@@ -41,7 +68,7 @@ const stages = [
       "Modern arıtma ustalığımız sayesinde her damla; berraklığı, dengeli karakteri ve değişmeyen kalitesiyle sofralardan seçkin mutfaklara uzanmaya hazır hale gelir.",
     image: "/images/story/stage-3-berraklik.jpg",
     href: "/faaliyet-alanlarimiz#pirina",
-    icon: OliveDropIcon,
+    icon: "OliveDropIcon",
   },
   {
     step: "04",
@@ -51,51 +78,65 @@ const stages = [
       "Sıkım sonrası geriye kalan zeytin çekirdeği ve doğal posa asla atık değildir; yeniden değerlendirilerek temiz enerjiye ve toprağı besleyen değere dönüşür.",
     image: "/images/story/stage-4-sifir-atik.jpg",
     href: "/kurumsal/cevre-ve-surdurulebilirlik",
-    icon: Recycle,
+    icon: "Recycle",
   },
 ];
 
-export default function CircularStorySection() {
+export default function CircularStorySection({
+  data,
+}: {
+  data?: CircularStoryData;
+}) {
   const [hovered, setHovered] = useState<number>(0);
+
+  const stages =
+    data?.stages && data.stages.length > 0 ? data.stages : defaultStages;
+  const eyebrow = data?.eyebrow || "DOĞANIN RİTMİYLE ÜRETİM";
+  const headingTop = data?.headingTop || "Dört Aşamada";
+  const headingGold = data?.headingGold || "Döngüsel Hikâyemiz";
+  const description =
+    data?.description ||
+    "Zeytinin toprağından başlayıp yeniden doğaya hayat vererek tamamlanan, her aşaması özenle işlenmiş kesintisiz yolculuğumuz.";
+  const ctaText = data?.ctaText || "Tüm Süreci Keşfedin";
+  const ctaHref = data?.ctaHref || "/faaliyet-alanlarimiz";
 
   return (
     <section className="py-24 px-4 sm:px-8 bg-karyag-ivory">
       <div className="max-w-[1380px] mx-auto">
-        {/* Başlık Alanı */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.25em] uppercase text-karyag-gold-dark">
               <OliveDropIcon className="w-3.5 h-3.5 text-karyag-gold" />
-              <span>DOĞANIN RİTMİYLE ÜRETİM</span>
+              <span>{eyebrow}</span>
             </div>
             <h2 className="font-serif font-semibold text-3xl sm:text-5xl text-karyag-steel-dark leading-tight">
-              Dört Aşamada{" "}
+              {headingTop}{" "}
               <span className="italic text-karyag-gold-dark font-medium">
-                Döngüsel Hikâyemiz
+                {headingGold}
               </span>
             </h2>
             <p className="text-sm sm:text-base text-karyag-steel-muted leading-relaxed">
-              Zeytinin toprağından başlayıp yeniden doğaya hayat vererek
-              tamamlanan, her aşaması özenle işlenmiş kesintisiz yolculuğumuz.
+              {description}
             </p>
           </div>
 
           <Link
-            href="/faaliyet-alanlarimiz"
+            href={ctaHref}
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-karyag-steel-dark hover:text-karyag-green border-b border-karyag-gold pb-1.5 w-fit transition-colors group"
           >
-            <span>Tüm Süreci Keşfedin</span>
+            <span>{ctaText}</span>
             <ArrowUpRight className="w-4 h-4 text-karyag-gold group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </Link>
         </div>
 
-        {/* İlerleme Göstergeli 4 Aşamalı Kart Izgarası */}
         <div className="relative">
           <div className="hidden lg:block absolute top-6 left-10 right-10 h-[1px] bg-karyag-gold/30 z-0" />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-7 relative z-10">
             {stages.map((item, idx) => {
-              const Icon = item.icon;
+              const Icon =
+                (item.icon && iconMap[item.icon]) ||
+                [Sprout, Droplets, OliveDropIcon, Recycle][idx % 4];
               const isActive = hovered === idx;
 
               return (
@@ -108,7 +149,6 @@ export default function CircularStorySection() {
                       : "border-stone-200/80 shadow-xs hover:border-karyag-gold/60"
                   }`}
                 >
-                  {/* Üst Görsel Alanı */}
                   <div className="relative h-56 overflow-hidden bg-karyag-cream">
                     <Image
                       src={item.image}
@@ -119,12 +159,10 @@ export default function CircularStorySection() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
 
-                    {/* Adım Numarası */}
                     <span className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm text-karyag-steel-dark text-xs font-bold tracking-widest px-3 py-1.5 rounded-full border border-karyag-gold/40 shadow-sm">
                       {item.step}
                     </span>
 
-                    {/* Yüzen İkon Madalyonu */}
                     <div
                       className={`absolute -bottom-5 right-5 w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg border transition-all duration-300 ${
                         isActive
@@ -136,7 +174,6 @@ export default function CircularStorySection() {
                     </div>
                   </div>
 
-                  {/* Alt Hikâye İçeriği */}
                   <div className="p-6 pt-8 flex flex-col flex-grow justify-between">
                     <div>
                       <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-karyag-gold-dark">

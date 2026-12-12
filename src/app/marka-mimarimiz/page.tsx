@@ -8,6 +8,9 @@ import {
   Quote,
 } from "lucide-react";
 import OliveDropIcon from "@/components/ui/OliveDropIcon";
+import { createClient } from "@/lib/supabase/server";
+
+
 
 export const metadata: Metadata = {
   title: "Marka Mimarimiz",
@@ -15,24 +18,77 @@ export const metadata: Metadata = {
     "KARYAĞ çatı güvencesi altında sofralara zarafet katan KADİVA ve profesyonel mutfakların güven ortağı KAROLİVA.",
 };
 
-const brandFamily = [
+type BrandView = {
+  id: string;
+  name: string;
+  role: string;
+  tagline: string;
+  accentLine: string;
+  badgeClass: string;
+  logo: string;
+  mockups: { src: string; caption: string }[];
+  story: string[];
+  attributes: string[];
+};
+
+const defaultBrandMeta: Record<
+  string,
   {
-    id: "karyag",
-    name: "KARYAĞ",
-    role: "ÇATI MARKA • MİRAS & DÖNGÜSEL GÜÇ",
-    tagline: "Toprağın Bereketinden Geleceğe Uzanan Kök",
+    accentLine: string;
+    badgeClass: string;
+    mockups: { src: string; caption: string }[];
+  }
+> = {
+  karyag: {
     accentLine: "bg-karyag-green",
     badgeClass: "bg-karyag-green-light text-karyag-green",
-    logo: "/images/logo/k-siyah.png",
     mockups: [
       {
         src: "/images/mockups/marka-ailesi.jpg",
         caption: "KARYAĞ Çatısı Altında Bütüncül Ürün Ailesi",
       },
     ],
+  },
+  kadiva: {
+    accentLine: "bg-karyag-gold",
+    badgeClass: "bg-karyag-gold-light text-karyag-gold-dark",
+    mockups: [
+      {
+        src: "/images/mockups/kadiva-sise.jpg",
+        caption: "Natürel Sızma 500 ml Koyu Cam Şişe Serisi",
+      },
+      {
+        src: "/images/mockups/kadiva-seri.jpg",
+        caption: "Cam Şişe, Hediye Kutusu & Butik Teneke Koleksiyonu",
+      },
+    ],
+  },
+  karoliva: {
+    accentLine: "bg-karyag-steel",
+    badgeClass: "bg-stone-100 text-karyag-steel-dark",
+    mockups: [
+      {
+        src: "/images/mockups/karoliva-teneke.jpg",
+        caption: "5L Metal Teneke & 750 ml Cam Şişe Serisi",
+      },
+      {
+        src: "/images/mockups/karoliva-horeca.jpg",
+        caption: "Yüksek Isıya Dayanıklı HoReCa Mutfak Çözümü",
+      },
+    ],
+  },
+};
+
+const fallbackBrands: BrandView[] = [
+  {
+    id: "karyag",
+    name: "KARYAĞ",
+    role: "ÇATI MARKA • MİRAS & DÖNGÜSEL GÜÇ",
+    tagline: "Toprağın Bereketinden Geleceğe Uzanan Kök",
+    ...defaultBrandMeta.karyag,
+    logo: "/images/logo/k-siyah.png",
     story: [
       "KARYAĞ, bütün bir marka ailemizin kalbi, vicdanı ve koruyucu çatısıdır. Kilis’in bereketli topraklarında kök salan bu büyük yapı; zeytinyağı üretiminden pirina değerlendirmesine ve temiz biyokütle enerjisine kadar her halkayı sıfır atık bilinciyle yönetir.",
-      "Ulusal ve uluslararası iş ortaklarımız için yüksek tonajlı tedarikin, şeffaf laboratuvar güvencesinin ve kesintisiz sanayi disiplininin temsilcisi olan KARYAĞ, alt markalarımız KADİVA ve KAROLİVA’ya güç ve itibar verir.",
     ],
     attributes: [
       "Çatı kuruluş güvencesi ve entegre tesis altyapısı",
@@ -45,22 +101,10 @@ const brandFamily = [
     name: "KADİVA",
     role: "GURME SERİ • DOĞALLIK & ZARAFET",
     tagline: "Kilis’in Asırlık Ağaçlarından Sofralara Süzülen Saf Altın",
-    accentLine: "bg-karyag-gold",
-    badgeClass: "bg-karyag-gold-light text-karyag-gold-dark",
+    ...defaultBrandMeta.kadiva,
     logo: "/images/logo/kadiva-logo.jpg",
-    mockups: [
-      {
-        src: "/images/mockups/kadiva-sise.jpg",
-        caption: "Natürel Sızma 500 ml Koyu Cam Şişe Serisi",
-      },
-      {
-        src: "/images/mockups/kadiva-seri.jpg",
-        caption: "Cam Şişe, Hediye Kutusu & Butik Teneke Koleksiyonu",
-      },
-    ],
     story: [
-      "KADİVA, doğallığın en zarif ve en seçkin yorumudur. Adını toprağın kadim mirasına duyduğumuz hayranlıktan alan bu özel seri, hasat sabahının tazeliğini ve zeytinin en saf aromasını sofralara taşımak için doğdu.",
-      "Özenle seçilmiş zeytinlerin soğuk sıkım inceliğiyle işlenmesi sonucu ortaya çıkan KADİVA; meyvemsi karakteri, dengeli yakıcılığı ve altın parlaklığıyla her sofrayı bir lezzet şölenine dönüştürür.",
+      "KADİVA, doğallığın en zarif ve en seçkin yorumudur. Özenle seçilmiş zeytinlerin soğuk sıkım inceliğiyle işlenmesi sonucu ortaya çıkan KADİVA; meyvemsi karakteri, dengeli yakıcılığı ve altın parlaklığıyla her sofrayı bir lezzet şölenine dönüştürür.",
     ],
     attributes: [
       "Seçkin natürel sızma ve erken hasat koleksiyonu",
@@ -73,21 +117,9 @@ const brandFamily = [
     name: "KAROLİVA",
     role: "PROFESYONEL & HORECA SERİSİ • USTALIK & İSTİKRAR",
     tagline: "Büyük Mutfakların ve Şeflerin Değişmeyen Yol Arkadaşı",
-    accentLine: "bg-karyag-steel",
-    badgeClass: "bg-stone-100 text-karyag-steel-dark",
+    ...defaultBrandMeta.karoliva,
     logo: "/images/logo/karoliva-logo.jpg",
-    mockups: [
-      {
-        src: "/images/mockups/karoliva-teneke.jpg",
-        caption: "5L Metal Teneke & 750 ml Cam Şişe Serisi",
-      },
-      {
-        src: "/images/mockups/karoliva-horeca.jpg",
-        caption: "Yüksek Isıya Dayanıklı HoReCa Mutfak Çözümü",
-      },
-    ],
     story: [
-      "Profesyonel bir mutfakta en büyük güven, her gün ve her tarifte aynı kusursuz sonucu alabilmektir. KAROLİVA; şeflerin, seçkin restoranların, otellerin ve gıda üreticilerinin yüksek temposuna eşlik etmek üzere özenle geliştirildi.",
       "Yüksek ısıya karşı üstün dayanımı, berrak yapısı ve yemeklerin kendi lezzetini gölgelemeyen dengeli karakteriyle KAROLİVA, rafine zeytinyağı ve pirina yağı çözümlerinde profesyonellerin vazgeçilmez tercihi olur.",
     ],
     attributes: [
@@ -98,7 +130,57 @@ const brandFamily = [
   },
 ];
 
-export default function MarkaMimarimizPage() {
+export default async function MarkaMimarimizPage() {
+  const supabase = await createClient();
+  const { data: dbBrands } = await supabase
+    .from("brands")
+    .select("*")
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+
+  const brandFamily: BrandView[] =
+    dbBrands && dbBrands.length > 0
+      ? dbBrands.map((b) => {
+          const preset = defaultBrandMeta[b.slug] || {
+            accentLine: "bg-karyag-green",
+            badgeClass: "bg-karyag-green-light text-karyag-green",
+            mockups: [],
+          };
+
+          const coverUrl = b.cover_image_url || preset.mockups[0]?.src || "";
+          const mockups =
+            preset.mockups.length > 0
+              ? preset.mockups.map((m, idx) =>
+                  idx === 0 && coverUrl ? { ...m, src: coverUrl } : m
+                )
+              : coverUrl
+              ? [{ src: coverUrl, caption: `${b.name} Ürün Koleksiyonu` }]
+              : [];
+
+          const storyParagraphs = String(b.description || "")
+            .split(/\n+/)
+            .map((p) => p.trim())
+            .filter(Boolean);
+
+          const highlights = Array.isArray(b.highlights)
+            ? b.highlights.map(String).filter(Boolean)
+            : [];
+
+          return {
+            id: b.slug,
+            name: b.name,
+            role: b.badge || "MARKA SERİSİ",
+            tagline: b.tagline || "",
+            accentLine: preset.accentLine,
+            badgeClass: preset.badgeClass,
+            logo: b.logo_url || "/images/logo/k-siyah.png",
+            mockups,
+            story: storyParagraphs,
+            attributes: highlights,
+          };
+        })
+      : fallbackBrands;
+
   return (
     <div className="bg-karyag-ivory min-h-screen">
       {/* 1. FLU EDİTORYAL BANNER */}
@@ -144,7 +226,7 @@ export default function MarkaMimarimizPage() {
         </div>
       </section>
 
-      {/* 2. ÜÇ MARKANIN HİKÂYE & MOCKUP VİTRİNİ */}
+      {/* 2. MARKALARIN HİKÂYE & MOCKUP VİTRİNİ */}
       <section className="py-16 sm:py-24 px-4 sm:px-8">
         <div className="max-w-[1380px] mx-auto space-y-14">
           <div className="bg-white rounded-3xl p-8 sm:p-10 border border-karyag-gold/30 shadow-2xs flex flex-col md:flex-row items-start md:items-center gap-6">
@@ -168,9 +250,7 @@ export default function MarkaMimarimizPage() {
                 <div className={`h-1.5 w-full ${brand.accentLine}`} />
 
                 <div className="p-8 sm:p-12 lg:p-14 space-y-10">
-                  {/* Üst: Logo + Hikâye */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                    {/* Sol: Resmi Logo Kartı (2000x2000 Kare & Yatay Uyumlu) */}
                     <div className="lg:col-span-4 bg-karyag-ivory rounded-2xl p-8 border border-karyag-gold/25 flex flex-col items-center text-center space-y-5">
                       <span
                         className={`text-[10px] font-bold tracking-[0.2em] uppercase px-3.5 py-1.5 rounded-full ${brand.badgeClass}`}
@@ -196,10 +276,10 @@ export default function MarkaMimarimizPage() {
                       </p>
                     </div>
 
-                    {/* Sağ: Hikâye & Özellikler */}
                     <div className="lg:col-span-8 space-y-6">
                       <h2 className="font-serif font-semibold text-3xl sm:text-4xl text-karyag-steel-dark">
-                        {brand.name} Hikâyesi
+                        <span className="notranslate">{brand.name}</span>{" "}
+                        Hikâyesi
                       </h2>
 
                       <div className="space-y-4 text-sm sm:text-[15.5px] text-karyag-steel/90 leading-[1.85]">
@@ -208,58 +288,61 @@ export default function MarkaMimarimizPage() {
                         ))}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-                        {brand.attributes.map((attr) => (
-                          <div
-                            key={attr}
-                            className="bg-karyag-ivory rounded-xl p-4 border border-karyag-gold/25 flex items-start gap-2.5 text-xs text-karyag-steel-dark leading-relaxed"
-                          >
-                            <CheckCircle2 className="w-4 h-4 text-karyag-green shrink-0 mt-0.5" />
-                            <span>{attr}</span>
-                          </div>
-                        ))}
-                      </div>
+                      {brand.attributes.length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+                          {brand.attributes.map((attr) => (
+                            <div
+                              key={attr}
+                              className="bg-karyag-ivory rounded-xl p-4 border border-karyag-gold/25 flex items-start gap-2.5 text-xs text-karyag-steel-dark leading-relaxed"
+                            >
+                              <CheckCircle2 className="w-4 h-4 text-karyag-green shrink-0 mt-0.5" />
+                              <span>{attr}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  {/* Alt: 3:2 Tam Oran Ürün Mockup Galerisi */}
-                  <div
-                    className={`grid grid-cols-1 ${
-                      brand.mockups.length > 1
-                        ? "md:grid-cols-2"
-                        : "max-w-4xl mx-auto"
-                    } gap-6 pt-6 border-t border-stone-100`}
-                  >
-                    {brand.mockups.map((mockup) => (
-                      <figure
-                        key={mockup.src}
-                        className="group rounded-2xl overflow-hidden border border-stone-200/80 bg-karyag-cream/50"
-                      >
-                        <div className="relative aspect-[3/2] w-full overflow-hidden">
-                          <Image
-                            src={mockup.src}
-                            alt={mockup.caption}
-                            fill
-                            unoptimized
-                            className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                          />
-                        </div>
-                        <figcaption className="px-5 py-3.5 bg-white border-t border-stone-100 flex items-center justify-between text-xs font-semibold text-karyag-steel-dark">
-                          <span className="inline-flex items-center gap-2">
-                            <OliveDropIcon className="w-3.5 h-3.5 text-karyag-gold" />
-                            <span>{mockup.caption}</span>
-                          </span>
-                          <Link
-                            href="/iletisim"
-                            className="text-karyag-gold-dark hover:text-karyag-green inline-flex items-center gap-1 transition shrink-0 ml-3"
-                          >
-                            <span>Bilgi Al</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        </figcaption>
-                      </figure>
-                    ))}
-                  </div>
+                  {brand.mockups.length > 0 && (
+                    <div
+                      className={`grid grid-cols-1 ${
+                        brand.mockups.length > 1
+                          ? "md:grid-cols-2"
+                          : "max-w-4xl mx-auto"
+                      } gap-6 pt-6 border-t border-stone-100`}
+                    >
+                      {brand.mockups.map((mockup) => (
+                        <figure
+                          key={mockup.src}
+                          className="group rounded-2xl overflow-hidden border border-stone-200/80 bg-karyag-cream/50"
+                        >
+                          <div className="relative aspect-[3/2] w-full overflow-hidden">
+                            <Image
+                              src={mockup.src}
+                              alt={mockup.caption}
+                              fill
+                              unoptimized
+                              className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                            />
+                          </div>
+                          <figcaption className="px-5 py-3.5 bg-white border-t border-stone-100 flex items-center justify-between text-xs font-semibold text-karyag-steel-dark">
+                            <span className="inline-flex items-center gap-2">
+                              <OliveDropIcon className="w-3.5 h-3.5 text-karyag-gold" />
+                              <span>{mockup.caption}</span>
+                            </span>
+                            <Link
+                              href="/iletisim"
+                              className="text-karyag-gold-dark hover:text-karyag-green inline-flex items-center gap-1 transition shrink-0 ml-3"
+                            >
+                              <span>Bilgi Al</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                          </figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </article>
             ))}

@@ -6,7 +6,7 @@ import OliveDropIcon from "@/components/ui/OliveDropIcon";
 
 type RegionKey = "avrupa" | "ortadogu" | "amerika" | "asya";
 
-type ExportRegion = {
+export type ExportRegion = {
   key: RegionKey;
   name: string;
   subtitle: string;
@@ -19,10 +19,19 @@ type ExportRegion = {
   highlights: string[];
 };
 
-// Polateli / Kilis referans noktası (SVG 1000x480 koordinatları)
+export type ExportMapData = {
+  eyebrow?: string;
+  headingTop?: string;
+  headingGold?: string;
+  description?: string;
+  portBadge?: string;
+  centerLabel?: string;
+  regions?: ExportRegion[];
+};
+
 const ORIGIN = { x: 582, y: 186 };
 
-const regions: ExportRegion[] = [
+const defaultRegions: ExportRegion[] = [
   {
     key: "avrupa",
     name: "Avrupa Birliği & İngiltere",
@@ -89,44 +98,53 @@ const regions: ExportRegion[] = [
   },
 ];
 
-export default function ExportMapSection() {
-  const [activeKey, setActiveKey] = useState<RegionKey>("avrupa");
+export default function ExportMapSection({ data }: { data?: ExportMapData }) {
+  const regions =
+    data?.regions && data.regions.length > 0 ? data.regions : defaultRegions;
+  const [activeKey, setActiveKey] = useState<RegionKey>(
+    regions[0]?.key ?? "avrupa"
+  );
   const current = regions.find((r) => r.key === activeKey) ?? regions[0];
+
+  const eyebrow = data?.eyebrow || "KÜRESEL İHRACAT & LOJİSTİK AĞI";
+  const headingTop = data?.headingTop || "Polateli / Kilis’ten";
+  const headingGold = data?.headingGold || "Dünya Pazarlarına";
+  const description =
+    data?.description ||
+    "Mersin ve İskenderun limanlarına olan stratejik yakınlığımızla, zeytinin bereketini dört kıtaya zamanında ve eksiksiz güvenle ulaştırıyoruz.";
+  const portBadge =
+    data?.portBadge || "Mersin & İskenderun Liman Bağlantılı Hızlı İhracat";
+  const centerLabel =
+    data?.centerLabel || "Üretim Merkezi: Polateli OSB Yakını, Kilis";
 
   return (
     <section className="py-20 sm:py-24 px-4 sm:px-8 bg-white border-y border-stone-200/70">
       <div className="max-w-[1380px] mx-auto space-y-12">
-        {/* Başlık */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.25em] uppercase text-karyag-gold-dark">
               <OliveDropIcon className="w-3.5 h-3.5 text-karyag-gold" />
-              <span>KÜRESEL İHRACAT & LOJİSTİK AĞI</span>
+              <span>{eyebrow}</span>
             </div>
             <h2 className="font-serif font-semibold text-3xl sm:text-5xl text-karyag-steel-dark leading-tight">
-              Polateli / Kilis’ten{" "}
+              {headingTop}{" "}
               <span className="italic text-karyag-gold-dark font-medium">
-                Dünya Pazarlarına
+                {headingGold}
               </span>
             </h2>
             <p className="text-sm sm:text-base text-karyag-steel-muted leading-relaxed">
-              Mersin ve İskenderun limanlarına olan stratejik yakınlığımızla,
-              zeytinin bereketini dört kıtaya zamanında ve eksiksiz güvenle
-              ulaştırıyoruz.
+              {description}
             </p>
           </div>
 
           <div className="inline-flex items-center gap-3 bg-karyag-ivory px-5 py-3 rounded-2xl border border-karyag-gold/30 text-xs font-semibold text-karyag-steel-dark">
             <Anchor className="w-4 h-4 text-karyag-green shrink-0" />
-            <span>Mersin & İskenderun Liman Bağlantılı Hızlı İhracat</span>
+            <span>{portBadge}</span>
           </div>
         </div>
 
-        {/* Harita + Bölge Detay Kartı */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Sol: Stilize İnteraktif Dünya Haritası */}
           <div className="lg:col-span-8 bg-karyag-ivory rounded-3xl border border-karyag-gold/30 p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden">
-            {/* Bölge Seçim Butonları */}
             <div className="flex flex-wrap gap-2 mb-4 relative z-10">
               {regions.map((reg) => {
                 const isActive = reg.key === activeKey;
@@ -147,7 +165,6 @@ export default function ExportMapSection() {
               })}
             </div>
 
-            {/* Stilize Vektör Harita */}
             <div className="relative w-full aspect-[1000/480]">
               <svg
                 viewBox="0 0 1000 480"
@@ -155,7 +172,6 @@ export default function ExportMapSection() {
                 role="img"
                 aria-label="KARYAĞ Küresel İhracat Haritası"
               >
-                {/* İnce Koordinat Izgarası */}
                 <g stroke="#E7E1D4" strokeWidth="1" strokeDasharray="3 5">
                   <line x1="0" y1="120" x2="1000" y2="120" />
                   <line x1="0" y1="240" x2="1000" y2="240" />
@@ -165,23 +181,15 @@ export default function ExportMapSection() {
                   <line x1="750" y1="0" x2="750" y2="480" />
                 </g>
 
-                {/* Stilize Kıta Silüetleri (Fildişi/Taş Tonu) */}
                 <g fill="#EAE4D7" stroke="#DCD4C3" strokeWidth="1.2">
-                  {/* Kuzey Amerika */}
                   <path d="M 90 95 L 180 70 L 295 85 L 330 135 L 285 190 L 245 225 L 210 235 L 175 195 L 125 165 Z" />
-                  {/* Güney Amerika */}
                   <path d="M 245 250 L 315 265 L 355 320 L 320 405 L 280 445 L 255 380 L 235 305 Z" />
-                  {/* Avrupa */}
                   <path d="M 435 90 L 520 75 L 575 100 L 560 155 L 505 168 L 455 162 L 430 135 Z" />
-                  {/* Afrika */}
                   <path d="M 445 190 L 535 182 L 590 220 L 605 285 L 560 390 L 515 405 L 485 335 L 440 260 Z" />
-                  {/* Anadolu & Orta Doğu & Asya */}
                   <path d="M 555 165 L 615 150 L 710 105 L 845 110 L 895 165 L 855 245 L 775 275 L 715 245 L 665 265 L 615 255 L 580 205 Z" />
-                  {/* Avustralya */}
                   <path d="M 790 325 L 885 320 L 915 375 L 865 415 L 795 395 Z" />
                 </g>
 
-                {/* İhracat Rotaları */}
                 {regions.map((reg) => {
                   const isActive = reg.key === activeKey;
                   return (
@@ -189,13 +197,12 @@ export default function ExportMapSection() {
                       <path
                         d={reg.pathD}
                         fill="none"
-                        stroke={isActive ? "#C8A24A" : "#C8A24A"}
+                        stroke="#C8A24A"
                         strokeOpacity={isActive ? 0.95 : 0.3}
                         strokeWidth={isActive ? 2.6 : 1.4}
                         strokeDasharray={isActive ? "none" : "5 5"}
                         className="transition-all duration-300"
                       />
-                      {/* Hedef Bölge Noktası */}
                       <g
                         onClick={() => setActiveKey(reg.key)}
                         className="cursor-pointer"
@@ -222,7 +229,6 @@ export default function ExportMapSection() {
                   );
                 })}
 
-                {/* Merkez: Polateli / Kilis */}
                 <g>
                   <circle
                     cx={ORIGIN.x}
@@ -262,11 +268,10 @@ export default function ExportMapSection() {
               </svg>
             </div>
 
-            {/* Alt Özet Şeridi */}
             <div className="pt-4 mt-2 border-t border-karyag-gold/20 flex flex-wrap items-center justify-between gap-4 text-[11px] text-karyag-steel-muted">
               <span className="inline-flex items-center gap-2 font-semibold text-karyag-steel-dark">
                 <MapPin className="w-3.5 h-3.5 text-karyag-green" />
-                Üretim Merkezi: Polateli OSB Yakını, Kilis
+                {centerLabel}
               </span>
               <span className="inline-flex items-center gap-2">
                 <Globe2 className="w-3.5 h-3.5 text-karyag-gold" />
@@ -275,7 +280,6 @@ export default function ExportMapSection() {
             </div>
           </div>
 
-          {/* Sağ: Seçili Bölge Detay Kartı */}
           <div className="lg:col-span-4 bg-karyag-ivory rounded-3xl border border-karyag-gold/35 p-7 sm:p-9 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <span className="inline-block text-[10px] font-bold tracking-[0.2em] uppercase bg-white text-karyag-gold-dark px-3 py-1.5 rounded-full border border-karyag-gold/35">
