@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { sendMail } from "@/lib/mailer";
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
@@ -20,7 +23,10 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     if (!admin) {
-      return NextResponse.json({ error: "Yönetici yetkisi yok." }, { status: 403 });
+      return NextResponse.json(
+        { error: "Yönetici yetkisi yok." },
+        { status: 403 }
+      );
     }
 
     const { messageId, replyText, replySubject } = await request.json();
@@ -40,47 +46,42 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     if (fetchErr || !msgRecord) {
-      return NextResponse.json({ error: "Mesaj bulunamadı." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Mesaj bulunamadı." },
+        { status: 404 }
+      );
     }
 
     let emailSent = false;
-    let emailNote =
-      "Yanıt panele kaydedildi. Otomatik e-posta gönderimi için .env.local dosyasına RESEND_API_KEY ekleyin.";
+    let emailNote = "";
 
-    const resendKey = process.env.RESEND_API_KEY;
-    if (resendKey && !resendKey.startsWith("re_xxxx")) {
-      const fromEmail = process.env.MAIL_FROM || "KARYAĞ <info@karyag.com>";
-      const mailRes = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: [msgRecord.email],
-          subject: replySubject || `Re: ${msgRecord.subject || "KARYAĞ İletişim"}`,
-          html: `
-            <div style="font-family:Arial,sans-serif;max-width:620px;color:#1e2326;line-height:1.6;">
-              <p>Sayın <strong>${msgRecord.full_name}</strong>,</p>
-              <div style="white-space:pre-line;margin:16px 0;">${cleanReply}</div>
-              <hr style="border:none;border-top:1px solid #e5e5e5;margin:24px 0;" />
-              <p style="font-size:12px;color:#666;">
-                <strong>KARYAĞ Gıda San. ve Tic. A.Ş.</strong><br/>
-                Polateli / Kilis • www.karyag.com
-              </p>
-            </div>
-          `,
-        }),
+    try {
+      await sendMail({
+        to: msgRecord.email,
+        replyTo: process.env.SMTP_USER || "info@karyag.com",
+        subject:
+          replySubject || `Re: ${msgRecord.subject || "KARYAĞ İletişim"}`,
+        html: `
+          <div style="font-family:Arial,sans-serif;max-width:620px;color:#1e2326;line-height:1.6;">
+            <p>Sayın <strong>${msgRecord.full_name}</strong>,</p>
+            <div style="white-space:pre-line;margin:16px 0;">${cleanReply}</div>
+            <hr style="border:none;border-top:1px solid #e5e5e5;margin:24px 0;" />
+            <p style="font-size:12px;color:#666;">
+              <strong>KARYAĞ Gıda San. ve Tic. A.Ş.</strong><br/>
+              Polateli / Kilis • <a href="https://www.karyag.com" style="color:#3A6D33;">www.karyag.com</a>
+            </p>
+          </div>
+        `,
+        text: `Sayın ${msgRecord.full_name},\n\n${cleanReply}\n\n---\nKARYAĞ Gıda San. ve Tic. A.Ş.\nPolateli / Kilis • www.karyag.com`,
       });
 
-      if (mailRes.ok) {
-        emailSent = true;
-        emailNote = "Yanıtınız e-posta olarak gönderildi ve panele kaydedildi.";
-      } else {
-        const errBody = await mailRes.text();
-        emailNote = `Yanıt panele kaydedildi ancak e-posta gönderilemedi: ${errBody}`;
-      }
+      emailSent = true;
+      emailNote = "Yanıtınız e-posta olarak gönderildi ve panele kaydedildi.";
+    } catch (mailErr) {
+      const errMsg =
+        mailErr instanceof Error ? mailErr.message : "Bilinmeyen SMTP hatası";
+      console.error("SMTP yanıt gönderim hatası:", mailErr);
+      emailNote = `Yanıt panele kaydedildi ancak SMTP e-posta gönderilemedi: ${errMsg}`;
     }
 
     const { error: updateErr } = await supabase

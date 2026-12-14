@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { sendMail } from "@/lib/mailer";
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+
     const full_name = String(body.full_name || "").trim();
     const company = String(body.company || "").trim();
-    const email = String(body.email || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
     const phone = String(body.phone || "").trim();
     const subject = String(body.subject || "Genel İletişim").trim();
     const message = String(body.message || "").trim();
@@ -18,72 +22,61 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabase = await createClient();
+    const adminClient = createAdminClient();
 
-    const { error: insertError } = await supabase
+    const { error: dbError } = await adminClient
       .from("contact_messages")
       .insert({
         full_name,
-        company,
+        company: company || null,
         email,
-        phone,
+        phone: phone || null,
         subject,
         message,
         status: "new",
       });
 
-    if (insertError) {
+    if (dbError) {
       return NextResponse.json(
-        { error: `Kayıt hatası: ${insertError.message}` },
+        { error: `Kayıt hatası: ${dbError.message}` },
         { status: 500 }
       );
     }
 
-    // Resend API anahtarı tanımlıysa yöneticiye bildirim maili gönder
-    const resendKey = process.env.RESEND_API_KEY;
-    if (resendKey && !resendKey.startsWith("re_xxxx")) {
-      const { data: settings } = await supabase
-        .from("site_settings")
-        .select("email, sales_email")
-        .eq("id", 1)
-        .maybeSingle();
-
-      const toEmail = settings?.sales_email || settings?.email || "info@karyag.com";
-      const fromEmail = process.env.MAIL_FROM || "KARYAĞ <info@karyag.com>";
-
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: [toEmail],
-          reply_to: email,
-          subject: `[Web Formu] ${subject} - ${full_name}`,
-          html: `
-            <div style="font-family:Arial,sans-serif;max-width:600px;color:#1e2326;">
-              <h2 style="color:#244420;">Yeni Web İletişim / Teklif Talebi</h2>
-              <p><strong>Ad Soyad:</strong> ${full_name}</p>
-              ${company ? `<p><strong>Firma:</strong> ${company}</p>` : ""}
-              <p><strong>E-posta:</strong> ${email}</p>
-              ${phone ? `<p><strong>Telefon:</strong> ${phone}</p>` : ""}
-              <p><strong>Konu:</strong> ${subject}</p>
-              <hr style="border:none;border-top:1px solid #e5e5e5;margin:16px 0;" />
-              <p style="white-space:pre-line;">${message}</p>
+    // SMTP ile info@karyag.com adresine bildirim maili gönder
+    const notifyTo = process.env.SMTP_NOTIFY_TO || "info@karyag.com";
+    try {
+      await sendMail({
+        to: notifyTo,
+        replyTo: email,
+        subject: `[Web İletişim] ${subject} — ${full_name}`,
+        html: `
+          <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1e2326;">
+            <h2 style="color:#3A6D33;border-bottom:2px solid #C8A24A;padding-bottom:8px;">
+              Yeni İletişim Formu Mesajı
+            </h2>
+            <p><strong>Ad Soyad:</strong> ${full_name}</p>
+            <p><strong>Firma:</strong> ${company || "-"}</p>
+            <p><strong>E-posta:</strong> ${email}</p>
+            <p><strong>Telefon:</strong> ${phone || "-"}</p>
+            <p><strong>Konu:</strong> ${subject}</p>
+            <div style="background:#FAF8F4;border-left:4px solid #C8A24A;padding:14px;margin-top:14px;white-space:pre-line;">
+              ${message}
             </div>
-          `,
-        }),
-      }).catch(() => {
-        // Mail bildirimi başarısız olsa bile veritabanı kaydı tamamlandı
+            <p style="font-size:12px;color:#666;margin-top:20px;">
+              Bu mesaja doğrudan "Yanıtla" diyerek veya <a href="https://www.karyag.com/admin/formlar">Admin Panel</a> üzerinden dönüş yapabilirsiniz.
+            </p>
+          </div>
+        `,
       });
+    } catch (mailErr) {
+      console.error("SMTP bildirim hatası:", mailErr);
     }
 
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Form gönderilemedi." },
+      { error: err instanceof Error ? err.message : "Mesaj gönderilemedi." },
       { status: 500 }
     );
   }
