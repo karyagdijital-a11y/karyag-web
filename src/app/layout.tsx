@@ -31,7 +31,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: {
     default: "KARYAĞ | Entegre Zeytinyağı Üreticisi, Private Label & İhracat",
-    template: "%s | KARYAĞ Gıda Tarım Sanayi",
+    template: "%s | KARYAĞ Gıda San. ve Tic. A.Ş.",
   },
   description:
     "Kilis’teki entegre tesisinde natürel sızma, rafine ve pirina yağı üreten; Private Label dolum, IBC, Flexitank ve tanker dökme tedarik sunan KARYAĞ, KADİVA ve KAROLİVA marka ailesi.",

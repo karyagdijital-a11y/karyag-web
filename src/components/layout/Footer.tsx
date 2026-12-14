@@ -21,6 +21,43 @@ const corporateFooterLinks = [
   },
 ];
 
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function LinkedInIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect width="4" height="12" x="2" y="9" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
+function FacebookIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
+
+function YouTubeIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+      <path d="m10 15 5-3-5-3z" />
+    </svg>
+  );
+}
+
 export default function Footer() {
   const [info, setInfo] = useState({
     company_name: "KARYAĞ Gıda San. ve Tic. A.Ş.",
@@ -30,13 +67,19 @@ export default function Footer() {
     address:
       "Güldüzü / Yeşilpınar Mevkii, Polateli Organize Sanayi Bölgesi Yakını, Polateli / KİLİS",
     logo_url: "/images/logo/k-siyah.png",
+    social_links: {
+      instagram: "",
+      facebook: "",
+      linkedin: "",
+      youtube: "",
+    },
   });
 
   useEffect(() => {
     const supabase = createClient();
     supabase
       .from("site_settings")
-      .select("company_name, phone, email, sales_email, address, logo_url")
+      .select("company_name, phone, email, sales_email, address, logo_url, social_links")
       .eq("id", 1)
       .maybeSingle()
       .then(({ data }) => {
@@ -48,9 +91,22 @@ export default function Footer() {
           sales_email: data.sales_email || prev.sales_email,
           address: data.address || prev.address,
           logo_url: data.logo_url || prev.logo_url,
+          social_links: {
+            instagram: data.social_links?.instagram || "",
+            facebook: data.social_links?.facebook || "",
+            linkedin: data.social_links?.linkedin || "",
+            youtube: data.social_links?.youtube || "",
+          },
         }));
       });
   }, []);
+
+  const socialItems = [
+    { label: "Instagram", href: info.social_links.instagram, Icon: InstagramIcon },
+    { label: "LinkedIn", href: info.social_links.linkedin, Icon: LinkedInIcon },
+    { label: "Facebook", href: info.social_links.facebook, Icon: FacebookIcon },
+    { label: "YouTube", href: info.social_links.youtube, Icon: YouTubeIcon },
+  ].filter((item) => item.href && item.href.trim().length > 0);
 
   return (
     <footer className="bg-white text-karyag-steel border-t border-karyag-gold/35">
@@ -62,7 +118,7 @@ export default function Footer() {
           <Link href="/" className="inline-block">
             <Image
               src={info.logo_url}
-              alt="KARYAĞ Gıda Tarım Sanayi"
+              alt="KARYAĞ Gıda San. ve Tic. A.Ş."
               width={1500}
               height={433}
               unoptimized
@@ -80,6 +136,29 @@ export default function Footer() {
             <Leaf className="w-3.5 h-3.5 text-karyag-green shrink-0" />
             <span>%100 Sıfır Atık • Doğaya Saygılı Üretim</span>
           </div>
+
+          {socialItems.length > 0 && (
+            <div className="pt-1 space-y-2.5">
+              <div className="text-[10px] font-bold tracking-[0.22em] uppercase text-karyag-gold-dark">
+                Bizi Takip Edin
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {socialItems.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`KARYAĞ ${label}`}
+                    title={label}
+                    className="w-10 h-10 rounded-full bg-karyag-ivory border border-karyag-gold/35 text-karyag-steel-dark hover:bg-karyag-green hover:text-white hover:border-karyag-green flex items-center justify-center transition-all duration-300"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* 2. Sütun */}
