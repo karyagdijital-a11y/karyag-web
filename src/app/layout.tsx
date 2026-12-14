@@ -52,6 +52,7 @@ export default function RootLayout({
       >
         <SiteShell>{children}</SiteShell>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
