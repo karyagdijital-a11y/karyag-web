@@ -3,6 +3,7 @@ import { Roboto, Montserrat, Playfair_Display } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import SiteShell from "@/components/layout/SiteShell";
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 const roboto = Roboto({
   subsets: ["latin", "latin-ext"],
